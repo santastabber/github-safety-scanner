@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Repo Safety Scanner{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header" aria-label="Repo Safety Scanner header">
+      <a class="brand" href="/" aria-label="Repo Safety Scanner home">
+        <span class="brand-mark" aria-hidden="true">◇</span>
+        <span>
+          <span class="brand-title">Repo Safety Scanner</span>
+          <span class="brand-subtitle">containerized security reconnaissance</span>
+        </span>
+      </a>
+      <span class="header-badge">No code execution</span>
+    </header>
+    <main class="content-shell">
+      {% block body %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

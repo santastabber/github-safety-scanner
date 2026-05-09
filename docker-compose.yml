@@ -1,0 +1,34 @@
+services:
+  repo-safety-scanner:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - repo_safety_scanner_data:/app/data
+    environment:
+      APP_DATA_DIR: /app/data
+      SCAN_TMP_DIR: /tmp/repo-safety-scanner/scans
+      MAX_SCAN_SECONDS: "900"
+      MAX_CLONE_SECONDS: "120"
+      MAX_SCANNER_SECONDS: "300"
+      START_WORKER: "1"
+      HOME: /tmp/scanner-home
+      XDG_CACHE_HOME: /tmp/cache
+      SEMGREP_IN_DOCKER: "1"
+      SEMGREP_SETTINGS_FILE: /tmp/semgrep/settings.yml
+      SEMGREP_LOG_FILE: /tmp/semgrep/semgrep.log
+      SEMGREP_VERSION_CACHE_PATH: /tmp/semgrep/version-cache.txt
+      TRIVY_CACHE_DIR: /tmp/trivy-cache
+      GRYPE_DB_CACHE_DIR: /app/data/cache/grype/db
+      SYFT_CHECK_FOR_APP_UPDATE: "false"
+      GRYPE_CHECK_FOR_APP_UPDATE: "false"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=2g
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  repo_safety_scanner_data:

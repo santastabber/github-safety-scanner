@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Submit scan - Repo Safety Scanner{% endblock %}
+{% block body %}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Secure intake for untrusted repositories</p>
+      <h1>Scan a GitHub repo before you trust it.</h1>
+      <p class="hero-lede">Run a containerized stack of static, dependency, vulnerability, and secret scanners with reports that are easy to review and share.</p>
+      <ul class="safety-promise" aria-label="Safety promises">
+        <li>Repository code is cloned for analysis, not executed.</li>
+        <li>Scanners run without host secrets or Docker socket mounts.</li>
+        <li>Only exact public <code>github.com/owner/repo</code> HTTPS URLs are accepted.</li>
+      </ul>
+      <div class="scanner-stack" aria-label="Scanner stack">
+        {% for scanner in ['Trivy', 'Gitleaks', 'Semgrep', 'OSV', 'Syft', 'Grype'] %}
+          <span class="scanner-chip">{{ scanner }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="submit-card" aria-labelledby="scan-form-title">
+      <div class="card-kicker">New scan</div>
+      <h2 id="scan-form-title">Repository URL</h2>
+      <p>Paste a public GitHub HTTPS repository URL. Only exact owner/repo URLs are accepted.</p>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      <form class="scan-form" method="post" action="/scans">
+        <label for="repo_url">Repository URL</label>
+        <input id="repo_url" name="repo_url" type="url" required placeholder="https://github.com/owner/repo" value="{{ repo_url or '' }}">
+        <button class="button button-primary" type="submit">Start scan</button>
+      </form>
+      <p class="fine-print">Safety note: this service analyzes files and manifests; it does not run repository scripts or application code.</p>
+    </aside>
+  </section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% macro status_chip(status) -%}
+  {%- set normalized = status if status in ['queued', 'running', 'completed', 'failed', 'ok', 'not_run'] else 'unknown' -%}
+  <span class="status-chip status-{{ normalized }}">{{ status }}</span>
+{%- endmacro %}
+{% macro duration(ms) -%}
+  {%- if ms is none -%}
+    —
+  {%- elif ms >= 1000 -%}
+    {{ '%.2f'|format(ms / 1000) }}s
+  {%- else -%}
+    {{ ms }}ms
+  {%- endif -%}
+{%- endmacro %}
+{% block title %}Scan {{ scan.id }} - Repo Safety Scanner{% endblock %}
+{% block body %}
+  <section class="scan-hero card">
+    <div>
+      <p class="eyebrow">Scan detail</p>
+      <h1>Scan {{ scan.id }}</h1>
+      <p class="muted">Review scanner progress, artifacts, and generated reports for this repository.</p>
+    </div>
+    <div class="scan-status-panel">
+      <span class="label-text">Current status</span>
+      {{ status_chip(scan.status) }}
+    </div>
+  </section>
+
+  {% if scan.error %}<div class="error" role="alert">{{ scan.error }}</div>{% endif %}
+
+  <section class="metadata-grid" aria-label="Scan metadata">
+    <article class="metric-card">
+      <span class="label-text">Repository</span>
+      <strong>{{ scan.repo_url }}</strong>
+    </article>
+    <article class="metric-card">
+      <span class="label-text">Created</span>
+      <strong>{{ scan.created_at }}</strong>
+    </article>
+    <article class="metric-card">
+      <span class="label-text">Started</span>
+      <strong>{{ scan.started_at or 'Pending' }}</strong>
+    </article>
+    <article class="metric-card">
+      <span class="label-text">Finished</span>
+      <strong>{{ scan.finished_at or 'Not finished' }}</strong>
+    </article>
+  </section>
+
+  {% if scan.status in ['queued', 'running'] %}
+    <section class="refresh-callout" aria-live="polite">
+      <div>
+        <strong>Scan in progress</strong>
+        <p>Refresh this page to check progress while the worker runs scanners in isolation.</p>
+      </div>
+      <a class="button button-secondary" href="/scans/{{ scan.id }}">Refresh status</a>
+    </section>
+  {% endif %}
+
+  {% if scan.artifact_dir %}
+    <section class="report-actions card" aria-label="Report downloads">
+      <div>
+        <span class="label-text">Reports ready</span>
+        <h2>Download generated reports</h2>
+      </div>
+      <div class="button-row">
+        <a class="button button-primary" href="/scans/{{ scan.id }}/report.html">HTML report</a>
+        <a class="button button-secondary" href="/scans/{{ scan.id }}/report.md">Markdown report</a>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="card table-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Scanner execution</p>
+        <h2>Scanner runs</h2>
+      </div>
+      <span class="count-badge">{{ runs|length }} runs</span>
+    </div>
+    <div class="table-wrap">
+      <table class="scanner-table">
+        <thead><tr><th>Scanner</th><th>Status</th><th>Exit</th><th>Duration</th><th>Artifact</th></tr></thead>
+        <tbody>
+        {% for run in runs %}
+          <tr>
+            <td><strong>{{ run.scanner }}</strong></td>
+            <td>{{ status_chip(run.status) }}</td>
+            <td>{{ run.exit_code if run.exit_code is not none else '—' }}</td>
+            <td>{{ duration(run.duration_ms) }}</td>
+            <td>{% if run.artifact_path %}<a class="artifact-link" href="/scans/{{ scan.id }}/artifacts/{{ run.artifact_path.split('/')[-1] }}">JSON artifact</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty-state">Scanner runs will appear here as the worker completes each tool.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
